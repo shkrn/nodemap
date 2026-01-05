@@ -1,0 +1,83 @@
+.control-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 24px;
+    background: rgba(10, 10, 15, 0.85);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(120, 140, 255, 0.1);
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.control-label {
+    font-size: 13px;
+    color: #a0a0c0;
+    white-space: nowrap;
+}
+
+.control-value {
+    color: #e0e0ff;
+    font-weight: 600;
+    min-width: 16px;
+    text-align: center;
+}
+
+.control-slider {
+    width: 120px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(120, 140, 255, 0.2);
+    border-radius: 2px;
+    outline: none;
+}
+
+.control-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, hsl(220, 80%, 55%), hsl(260, 70%, 55%));
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(100, 120, 255, 0.4);
+}
+
+.control-info {
+    flex: 1;
+}
+
+.node-count {
+    font-size: 13px;
+    color: #808098;
+}
+
+.node-count strong {
+    color: #c0c0e0;
+}
+
+.reset-button {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(120, 140, 255, 0.2);
+    border-radius: 8px;
+    color: #c0c0e0;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.reset-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(120, 140, 255, 0.4);
+}
