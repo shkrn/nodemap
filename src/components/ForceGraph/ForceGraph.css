@@ -11,44 +11,43 @@
 }
 
 /* エッジ */
-:global(.graph-link) {
-  stroke: rgba(120, 140, 255, 0.15);
+.graph-link {
+  stroke: rgba(120, 140, 255, 0.2);
   stroke-width: 1.5;
-  transition: stroke 0.3s;
 }
 
 /* ノード - 基本 */
-:global(.node-circle) {
+.node-circle {
   stroke-width: 2;
   transition: r 0.3s, fill 0.3s, stroke 0.3s;
 }
 
-:global(.node-root) {
+.node-root {
   fill: hsl(220, 80%, 55%);
   stroke: hsl(220, 90%, 70%);
   filter: drop-shadow(0 0 12px hsla(220, 80%, 55%, 0.6));
 }
 
-:global(.node-expanded) {
+.node-expanded {
   fill: hsl(260, 70%, 50%);
   stroke: hsl(260, 80%, 65%);
   filter: drop-shadow(0 0 8px hsla(260, 70%, 50%, 0.4));
 }
 
-:global(.node-leaf) {
+.node-leaf {
   fill: hsl(200, 60%, 45%);
   stroke: hsl(200, 70%, 60%);
   filter: drop-shadow(0 0 6px hsla(200, 60%, 45%, 0.3));
 }
 
-:global(.node-pinned) {
+.node-pinned {
   stroke: hsl(45, 90%, 60%) !important;
   stroke-width: 3;
   filter: drop-shadow(0 0 10px hsla(45, 90%, 60%, 0.5)) !important;
 }
 
 /* ラベル */
-:global(.node-label) {
+.node-label {
   fill: #d0d0e0;
   font-size: 11px;
   font-weight: 500;
@@ -58,13 +57,13 @@
 }
 
 /* ピンマーク */
-:global(.node-pin) {
+.node-pin {
   pointer-events: none;
   user-select: none;
 }
 
 /* ホバー時 */
-:global(.graph-node:hover .node-circle) {
+.graph-node:hover .node-circle {
   stroke-width: 3;
   filter: drop-shadow(0 0 16px hsla(220, 80%, 60%, 0.7));
 }
