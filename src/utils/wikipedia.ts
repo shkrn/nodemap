@@ -1,4 +1,5 @@
-import type { WikipediaParseResponse, WikipediaSearchResponse, WikipediaSummaryResponse } from '../types';
+import type { WikipediaSearchResponse, WikipediaSummaryResponse } from '../types';
+import { extractLinksFromHtml } from './parseLinks';
 import { filterKeywords } from './filterKeywords';
 
 const BASE_URL = 'https://ja.wikipedia.org/w/api.php';
@@ -9,7 +10,10 @@ const HEADERS = {
 };
 
 /**
- * Wikipedia記事のリンクからキーワードを抽出する
+ * Wikipedia記事のHTML本文からキーワードを抽出する
+ *
+ * action=parse&prop=text,sections でHTML本文とセクション情報を取得し、
+ * リンクの実際の出現位置・セクションに基づいてスコアリングする。
  */
 export async function fetchKeywords(
     keyword: string,
@@ -18,18 +22,26 @@ export async function fetchKeywords(
     const params = new URLSearchParams({
         action: 'parse',
         page: keyword,
-        prop: 'links',
+        prop: 'text|sections',
         format: 'json',
         origin: '*',
+        redirects: '1',
     });
 
     try {
         const res = await fetch(`${BASE_URL}?${params}`, { headers: HEADERS });
-        const data: WikipediaParseResponse = await res.json();
+        const data = await res.json();
 
         if (!data.parse) return null;
 
-        const keywords = filterKeywords(data.parse.links, maxCount);
+        const html: string = data.parse.text?.['*'] || '';
+        const sections = data.parse.sections || [];
+
+        // HTMLからリンクをセクション情報付きで抽出
+        const extractedLinks = extractLinksFromHtml(html, sections);
+
+        // スコアリングで上位キーワードを選定
+        const keywords = filterKeywords(extractedLinks, maxCount);
         return { keywords, title: data.parse.title };
     } catch (error) {
         console.error('Wikipedia API error:', error);
