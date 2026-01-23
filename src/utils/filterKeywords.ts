@@ -26,15 +26,6 @@ const DATE_PATTERNS = [
     /^\d+年$/,             // "100年"
 ];
 
-// --- 汎用ワード（ペナルティ: -20） ---
-const GENERIC_WORDS = new Set([
-    '日本', 'アメリカ合衆国', '中華人民共和国', 'イギリス',
-    'フランス', 'ドイツ', 'ロシア', 'アメリカ', '中国',
-    '東京都', '大阪府', '北海道', '東京', '大阪',
-    '英語', 'フランス語', 'ドイツ語', '中国語', '日本語',
-    '国際連合', '欧州連合', '地球', '太陽', '人類',
-]);
-
 // --- 識別子パターン（排除） ---
 const IDENTIFIER_PATTERN = /\(識別子\)$/;
 
@@ -118,9 +109,6 @@ export function filterKeywords(
         // ⑤ ペナルティ
         if (DATE_PATTERNS.some((p) => p.test(title))) {
             score -= 50;
-        }
-        if (GENERIC_WORDS.has(title)) {
-            score -= 20;
         }
 
         const existing = bestPerTitle.get(title);

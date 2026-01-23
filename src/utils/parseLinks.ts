@@ -24,11 +24,14 @@ const IGNORED_SECTIONS = new Set([
 // URLデコード済みで除外する名前空間プレフィックス
 const EXCLUDED_NS_PREFIXES = [
     'Wikipedia:', 'Template:', 'Help:', 'Special:',
-    'Category:', 'File:', 'Portal:', 'Talk:',
+    'Category:', 'File:', 'Portal:', 'Talk:', 'User:', 'Project:',
     // 日本語版の名前空間
     '%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB:',  // ファイル:
     '%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA:',  // カテゴリ:
     '%E7%89%B9%E5%88%A5:',                      // 特別:
+    '%E5%88%A9%E7%94%A8%E8%80%85:',             // 利用者:
+    '%E3%83%8E%E3%83%BC%E3%83%88:',             // ノート:
+    '%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88:', // プロジェクト:
 ];
 
 /**
@@ -70,7 +73,8 @@ export function extractLinksFromHtml(
 
     // リンクを抽出: <a href="/wiki/XXX" title="YYY">
     // title属性の有無でパターンを2つ用意
-    const linkRegex = /<a\s+href="\/wiki\/([^"#]+)"[^>]*?title="([^"]*)"[^>]*>/gi;
+    // クラス属性も取得して、mw-disambig の判定に使う
+    const linkRegex = /<a\s+href="\/wiki\/([^"#]+)"[^>]*?title="([^"]*)"([^>]*)>/gi;
 
     // セクション内の位置カウンタ
     const sectionPositionCounters = new Map<number, number>();
@@ -78,7 +82,14 @@ export function extractLinksFromHtml(
     while ((match = linkRegex.exec(html)) !== null) {
         const hrefPath = match[1];
         const title = match[2];
+        const attrs = match[3];
         const pos = match.index;
+
+        // 曖昧さ回避ページへのリンクを除外
+        if (attrs.includes('mw-disambig')) continue;
+
+        // テンプレート展開エラー ({{{official_name}}}等) を除外
+        if (title.includes('{{{') || title.includes('}}}')) continue;
 
         // 名前空間プレフィックスのリンクをスキップ
         if (EXCLUDED_NS_PREFIXES.some((prefix) => hrefPath.startsWith(prefix))) {
