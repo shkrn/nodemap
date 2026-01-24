@@ -7,6 +7,8 @@ interface SearchBarProps {
     onSuggestionSearch: (query: string) => void;
     onClearSuggestions: () => void;
     loading: boolean;
+    theme: 'light' | 'dark';
+    onToggleTheme: () => void;
 }
 
 export function SearchBar({
@@ -15,6 +17,8 @@ export function SearchBar({
     onSuggestionSearch,
     onClearSuggestions,
     loading,
+    theme,
+    onToggleTheme,
 }: SearchBarProps) {
     const [query, setQuery] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -79,6 +83,14 @@ export function SearchBar({
                         ) : (
                             '探索'
                         )}
+                    </button>
+                    <button
+                        type="button"
+                        className="theme-button"
+                        onClick={onToggleTheme}
+                        title="テーマ切り替え"
+                    >
+                        {theme === 'dark' ? '☀️' : '🌙'}
                     </button>
                 </form>
                 {showSuggestions && suggestions.length > 0 && (

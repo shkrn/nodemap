@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { ForceGraphWithRef } from './components/ForceGraph/ForceGraph';
 import type { ForceGraphHandle } from './components/ForceGraph/ForceGraph';
@@ -22,8 +22,17 @@ function App() {
     'ideamap-maxcount',
     6
   );
+  const [theme, setTheme] = useLocalStorage<'dark' | 'light'>(
+    'ideamap-theme',
+    'dark'
+  );
   const [nodeCount, setNodeCount] = useState(0);
   const [sidePanelOpen, setSidePanelOpen] = useState(false);
+
+  // テーマをDOMに反映
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const updateNodeCount = useCallback(() => {
     if (graphRef.current) {
@@ -122,6 +131,8 @@ function App() {
         onSuggestionSearch={searchSuggestions}
         onClearSuggestions={clearSuggestions}
         loading={loading}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
       />
 
       <main className="graph-area">
