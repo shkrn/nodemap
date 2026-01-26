@@ -47,11 +47,20 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
             [props.onPinToggle]
         );
 
+        const handleNodeDoubleClick = useCallback((node: GraphNode) => {
+            window.open(
+                `https://ja.wikipedia.org/wiki/${encodeURIComponent(node.id)}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
+        }, []);
+
         const { svgRef, addNodes, resetGraph, togglePin, getNodes } = useForceGraph({
             width: dimensions.width,
             height: dimensions.height,
             onNodeClick: props.onNodeClick,
             onNodeRightClick: handleNodeRightClick,
+            onNodeDoubleClick: handleNodeDoubleClick,
         });
 
         useImperativeHandle(ref, () => ({
@@ -133,10 +142,27 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
                         {tooltip.loading ? (
                             <p className="tooltip-loading">読み込み中...</p>
                         ) : tooltip.summary ? (
-                            <p className="tooltip-extract">
-                                {tooltip.summary.extract.slice(0, 120)}
-                                {tooltip.summary.extract.length > 120 ? '...' : ''}
-                            </p>
+                            <div className="tooltip-content">
+                                {tooltip.summary.thumbnail && (
+                                    <img
+                                        src={tooltip.summary.thumbnail.source}
+                                        alt={tooltip.title}
+                                        className="tooltip-image"
+                                    />
+                                )}
+                                <div className="tooltip-text-wrapper">
+                                    <p className="tooltip-extract">
+                                        {tooltip.summary.extract.slice(0, 100)}
+                                        {tooltip.summary.extract.length > 100 ? '...' : ''}
+                                    </p>
+                                    <span className="tooltip-action">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+                                        </svg>
+                                        ダブルクリックで開く
+                                    </span>
+                                </div>
+                            </div>
                         ) : (
                             <p className="tooltip-extract">概要を取得できませんでした</p>
                         )}

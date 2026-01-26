@@ -7,6 +7,7 @@ interface UseForceGraphOptions {
     height: number;
     onNodeClick?: (node: GraphNode) => void;
     onNodeRightClick?: (node: GraphNode) => void;
+    onNodeDoubleClick?: (node: GraphNode) => void;
 }
 
 /**
@@ -17,12 +18,13 @@ export function useForceGraph({
     height,
     onNodeClick,
     onNodeRightClick,
+    onNodeDoubleClick,
 }: UseForceGraphOptions) {
     const svgRef = useRef<SVGSVGElement>(null);
-    const simulationRef = useRef<d3.Simulation<GraphNode, GraphLink>>();
+    const simulationRef = useRef<d3.Simulation<GraphNode, GraphLink> | null>(null);
     const nodesRef = useRef<GraphNode[]>([]);
     const linksRef = useRef<GraphLink[]>([]);
-    const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown>>();
+    const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
 
     // シミュレーション初期化
     useEffect(() => {
@@ -137,6 +139,10 @@ export function useForceGraph({
                         onNodeClick?.(d);
                     }
                 })
+                .on('dblclick', (event, d) => {
+                    event.stopPropagation();
+                    onNodeDoubleClick?.(d);
+                })
                 .on('contextmenu', (event, d) => {
                     event.preventDefault();
                     onNodeRightClick?.(d);
@@ -207,7 +213,7 @@ export function useForceGraph({
                 .select('.node-pin')
                 .text((d) => (d.pinned ? '⭐' : ''));
         },
-        [onNodeClick, onNodeRightClick]
+        [onNodeClick, onNodeRightClick, onNodeDoubleClick]
     );
 
     // ノード・リンクの追加
