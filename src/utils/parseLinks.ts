@@ -91,11 +91,6 @@ export function extractLinksFromHtml(
         // テンプレート展開エラー ({{{official_name}}}等) を除外
         if (title.includes('{{{') || title.includes('}}}')) continue;
 
-        // 名前空間プレフィックスのリンクをスキップ
-        if (EXCLUDED_NS_PREFIXES.some((prefix) => hrefPath.startsWith(prefix))) {
-            continue;
-        }
-
         // URL encoded paths with namespace colons
         // Decode and check for namespace
         let decodedPath: string;
@@ -104,10 +99,13 @@ export function extractLinksFromHtml(
         } catch {
             decodedPath = hrefPath;
         }
-        if (decodedPath.includes(':') && /^[A-Za-zぁ-ん]+:/.test(decodedPath)) {
-            // 名前空間付き（ファイル:, カテゴリ: etc）
-            continue;
-        }
+
+        // --- 強力な名前空間フィルタリング ---
+        // WikipediaのリンクURL (例: /wiki/Template‐ノート:XXX や /wiki/Wikipedia:XXX) の形式を弾く
+        // 標準記事以外のメタページはすべてコロン(:)を含むか、接尾辞(`‐ノート`)が含まれる
+        if (decodedPath.includes(':') || title.includes(':')) continue;
+        if (decodedPath.includes('‐ノート') || title.includes('‐ノート')) continue;
+        if (EXCLUDED_NS_PREFIXES.some((prefix) => decodedPath.startsWith(prefix))) continue;
 
         // 空タイトル、1文字のスキップ
         if (!title || title.length <= 1) continue;

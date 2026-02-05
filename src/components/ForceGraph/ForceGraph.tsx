@@ -11,12 +11,14 @@ interface ForceGraphProps {
 }
 
 // 外部からグラフ操作するためのref型
-export type ForceGraphHandle = {
+export interface ForceGraphHandle {
     addNodes: (parentId: string | null, keywords: string[]) => void;
     resetGraph: () => void;
-    togglePin: (nodeId: string) => boolean;
+    togglePin: (id: string) => boolean;
     getNodes: () => GraphNode[];
-};
+    updateNode: (id: string, updates: Partial<GraphNode>) => boolean;
+    centerAt: (x: number, y: number) => void;
+}
 
 export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
     function ForceGraphWithRef(props, ref) {
@@ -42,7 +44,10 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
 
         const handleNodeRightClick = useCallback(
             (node: GraphNode) => {
-                props.onPinToggle(node.id);
+                const isPinned = props.onPinToggle(node.id);
+                if (isPinned !== undefined) {
+                    node.pinned = isPinned;
+                }
             },
             [props.onPinToggle]
         );
@@ -55,7 +60,7 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
             );
         }, []);
 
-        const { svgRef, addNodes, resetGraph, togglePin, getNodes } = useForceGraph({
+        const { svgRef, addNodes, resetGraph, togglePin, getNodes, updateNode, centerAt } = useForceGraph({
             width: dimensions.width,
             height: dimensions.height,
             onNodeClick: props.onNodeClick,
@@ -68,6 +73,8 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
             resetGraph,
             togglePin,
             getNodes,
+            updateNode,
+            centerAt,
         }));
 
         // ツールチップのホバー処理

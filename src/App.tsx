@@ -44,15 +44,26 @@ function App() {
   const handleSearch = useCallback(
     async (keyword: string) => {
       clearError();
-      // ルートノードとして追加
+      // ルートノードとして追加し、ローディング状態にしておく
       graphRef.current?.addNodes(null, [keyword]);
+      graphRef.current?.updateNode(keyword, { isLoading: true });
       updateNodeCount();
 
       // Wikipedia APIで展開
       const result = await expandKeyword(keyword, maxCount);
+
+      // ローディング解除
+      graphRef.current?.updateNode(keyword, { isLoading: false });
+
       if (result) {
         graphRef.current?.addNodes(keyword, result.keywords);
         updateNodeCount();
+
+        // 追加後にノードの最新座様を取得してカメラを移動
+        const node = graphRef.current?.getNodes().find((n) => n.id === keyword);
+        if (node && node.x !== undefined && node.y !== undefined) {
+          graphRef.current?.centerAt(node.x, node.y);
+        }
       }
     },
     [expandKeyword, maxCount, clearError, updateNodeCount]
@@ -61,10 +72,23 @@ function App() {
   // ノードクリックで展開
   const handleNodeClick = useCallback(
     async (node: GraphNode) => {
+      // 展開中はローディングアニメーションを開始
+      graphRef.current?.updateNode(node.id, { isLoading: true });
+
       const result = await expandKeyword(node.id, maxCount);
+
+      // ローディング解除
+      graphRef.current?.updateNode(node.id, { isLoading: false });
+
       if (result) {
         graphRef.current?.addNodes(node.id, result.keywords);
         updateNodeCount();
+
+        // 展開後にそのノードへカメラを移動
+        const updatedNode = graphRef.current?.getNodes().find((n) => n.id === node.id);
+        if (updatedNode && updatedNode.x !== undefined && updatedNode.y !== undefined) {
+          graphRef.current?.centerAt(updatedNode.x, updatedNode.y);
+        }
       }
     },
     [expandKeyword, maxCount, updateNodeCount]

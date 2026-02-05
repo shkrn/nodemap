@@ -309,16 +309,59 @@ export function useForceGraph({
     }, []);
 
     // ノードのピン留めトグル
-    const togglePin = useCallback((nodeId: string) => {
-        const node = nodesRef.current.find((n) => n.id === nodeId);
+    const togglePin = useCallback((id: string) => {
+        const node = nodesRef.current.find((n) => n.id === id);
         if (node) {
             node.pinned = !node.pinned;
             if (simulationRef.current) {
+                // ピン留め状態変更時に少しだけ動かす
                 simulationRef.current.alpha(0.1).restart();
             }
+            return node.pinned;
         }
-        return node?.pinned ?? false;
+        return false;
     }, []);
+
+    // 特定のノードのプロパティを更新
+    const updateNode = useCallback((id: string, updates: Partial<GraphNode>) => {
+        const node = nodesRef.current.find((n) => n.id === id);
+        if (node) {
+            Object.assign(node, updates);
+            if (simulationRef.current && svgRef.current) {
+                // DOMの中身だけ部分更新して再描画処理を走らせる
+                const svg = d3.select(svgRef.current);
+                svg.selectAll<SVGGElement, GraphNode>('.graph-node')
+                    .filter((d) => d.id === id)
+                    .select('.node-circle')
+                    .classed('node-loading', (d) => !!d.isLoading);
+            }
+            return true;
+        }
+        return false;
+    }, []);
+
+    // グラフを指定座標へセンタリング（ズーム・パン）
+    const centerAt = useCallback((x: number, y: number) => {
+        if (!svgRef.current || !zoomRef.current) return;
+        const svg = d3.select(svgRef.current);
+        const cw = width / 2;
+        const ch = height / 2;
+
+        // 中心へ移動させるためのトランスフォームを計算
+        // 倍率は現在のズームスケールを維持するか、1.2程度でズームする
+        const currentTransform = d3.zoomTransform(svgRef.current);
+        const scale = Math.max(1, currentTransform.k);
+        const tx = cw - x * scale;
+        const ty = ch - y * scale;
+
+        svg.transition()
+            .duration(750)
+            .ease(d3.easeCubicOut)
+            .call(
+                zoomRef.current.transform,
+                d3.zoomIdentity.translate(tx, ty).scale(scale)
+            );
+    }, [width, height]);
 
     const getNodes = useCallback(() => nodesRef.current, []);
 
@@ -327,6 +370,8 @@ export function useForceGraph({
         addNodes,
         resetGraph,
         togglePin,
+        updateNode,
+        centerAt,
         getNodes,
     };
 }

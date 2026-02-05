@@ -5,6 +5,7 @@ export interface GraphNode extends SimulationNodeDatum {
     depth: number;
     expanded: boolean;
     pinned: boolean;
+    isLoading?: boolean;
 }
 
 export interface GraphLink extends SimulationLinkDatum<GraphNode> {

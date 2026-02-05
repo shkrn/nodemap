@@ -111,10 +111,10 @@
 
 .tooltip-extract {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 8px 0;
+  font-size: 0.9em;
   color: var(--text-muted);
-  flex-grow: 1;
+  line-height: 1.4;
 }
 
 .tooltip-loading {
@@ -124,11 +124,32 @@
 }
 
 .tooltip-action {
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--node-root);
-  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 4px;
+  font-size: 0.8em;
+  color: var(--node-expanded);
+  font-weight: 500;
+}
+
+/* Loading node animation */
+@keyframes nodePulse {
+  0% {
+    stroke-width: 2px;
+    filter: drop-shadow(0 0 4px var(--node-expanded));
+  }
+
+  50% {
+    stroke-width: 6px;
+    filter: drop-shadow(0 0 12px var(--node-expanded));
+  }
+
+  100% {
+    stroke-width: 2px;
+    filter: drop-shadow(0 0 4px var(--node-expanded));
+  }
+}
+
+.node-loading {
+  animation: nodePulse 1.5s infinite ease-in-out;
 }
