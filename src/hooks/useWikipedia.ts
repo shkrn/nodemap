@@ -8,12 +8,13 @@ export function useWikipedia() {
     const [loading, setLoading] = useState(false);
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
+    const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const expandKeyword = useCallback(
         async (keyword: string, maxCount: number = 6) => {
             setLoading(true);
             setError(null);
+
             try {
                 const result = await fetchKeywords(keyword, maxCount);
                 if (!result) {

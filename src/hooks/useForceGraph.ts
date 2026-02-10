@@ -179,7 +179,13 @@ export function useForceGraph({
 
             nodeEnter.transition().duration(600).style('opacity', 1);
 
-            // 円
+            // リップル（波紋）アニメーション用の円
+            nodeEnter
+                .append('circle')
+                .attr('class', 'node-ripple')
+                .attr('r', (d) => getNodeRadius(d));
+
+            // 本体円
             nodeEnter
                 .append('circle')
                 .attr('class', 'node-circle');
@@ -343,7 +349,6 @@ export function useForceGraph({
                 const svg = d3.select(svgRef.current);
                 svg.selectAll<SVGGElement, GraphNode>('.graph-node')
                     .filter((d) => d.id === id)
-                    .select('.node-circle')
                     .classed('node-loading', (d) => !!d.isLoading);
             }
             return true;
