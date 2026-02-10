@@ -133,23 +133,29 @@
 }
 
 /* Loading node animation */
-@keyframes nodePulse {
+@keyframes nodeBlink {
   0% {
-    stroke-width: 2px;
-    filter: drop-shadow(0 0 4px var(--node-expanded));
+    opacity: 1;
+    stroke: var(--text-color);
+    stroke-width: 4px;
+    stroke-dasharray: 4 4;
   }
 
   50% {
-    stroke-width: 6px;
-    filter: drop-shadow(0 0 12px var(--node-expanded));
+    opacity: 0.3;
+    stroke: var(--text-color);
+    stroke-width: 4px;
+    stroke-dasharray: 4 4;
   }
 
   100% {
-    stroke-width: 2px;
-    filter: drop-shadow(0 0 4px var(--node-expanded));
+    opacity: 1;
+    stroke: var(--text-color);
+    stroke-width: 4px;
+    stroke-dasharray: 4 4;
   }
 }
 
-.node-loading {
-  animation: nodePulse 1.5s infinite ease-in-out;
+.node-circle.node-loading {
+  animation: nodeBlink 0.8s infinite linear;
 }

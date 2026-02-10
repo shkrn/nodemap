@@ -26,6 +26,17 @@ export function useForceGraph({
     const linksRef = useRef<GraphLink[]>([]);
     const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
 
+    // コールバックを常に最新に保つためのRef（クロージャの古い変数を参照させないため）
+    const callbacksRef = useRef({
+        onNodeClick,
+        onNodeRightClick,
+        onNodeDoubleClick,
+    });
+
+    useEffect(() => {
+        callbacksRef.current = { onNodeClick, onNodeRightClick, onNodeDoubleClick };
+    }, [onNodeClick, onNodeRightClick, onNodeDoubleClick]);
+
     // シミュレーション初期化
     useEffect(() => {
         if (!svgRef.current) return;
@@ -136,16 +147,16 @@ export function useForceGraph({
                 .style('opacity', 0)
                 .on('click', (_event, d) => {
                     if (!d.expanded) {
-                        onNodeClick?.(d);
+                        callbacksRef.current.onNodeClick?.(d);
                     }
                 })
                 .on('dblclick', (event, d) => {
                     event.stopPropagation();
-                    onNodeDoubleClick?.(d);
+                    callbacksRef.current.onNodeDoubleClick?.(d);
                 })
                 .on('contextmenu', (event, d) => {
                     event.preventDefault();
-                    onNodeRightClick?.(d);
+                    callbacksRef.current.onNodeRightClick?.(d);
                 })
                 .call(
                     d3
