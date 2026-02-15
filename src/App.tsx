@@ -28,6 +28,9 @@ function App() {
   );
   const [nodeCount, setNodeCount] = useState(0);
   const [sidePanelOpen, setSidePanelOpen] = useState(false);
+  const [isAutoExpanding, setIsAutoExpanding] = useState(false);
+  const [currentNodeId, setCurrentNodeId] = useState<string | null>(null);
+  const autoExpandTarget = useRef<number>(100);
 
   // テーマをDOMに反映
   useEffect(() => {
@@ -59,6 +62,9 @@ function App() {
         graphRef.current?.addNodes(keyword, result.keywords);
         updateNodeCount();
 
+        // 現在ノードをセット
+        setCurrentNodeId(keyword);
+
         // 追加後にノードの最新座様を取得してカメラを移動
         const node = graphRef.current?.getNodes().find((n) => n.id === keyword);
         if (node && node.x !== undefined && node.y !== undefined) {
@@ -83,6 +89,9 @@ function App() {
       if (result) {
         graphRef.current?.addNodes(node.id, result.keywords);
         updateNodeCount();
+
+        // 現在ノードを更新
+        setCurrentNodeId(node.id);
 
         // 展開後にそのノードへカメラを移動
         const updatedNode = graphRef.current?.getNodes().find((n) => n.id === node.id);
@@ -110,10 +119,70 @@ function App() {
     [setPinnedKeywords]
   );
 
+  // 自動展開ロジック
+  useEffect(() => {
+    let intervalId: ReturnType<typeof setInterval>;
+
+    if (isAutoExpanding) {
+      intervalId = setInterval(() => {
+        // 現在ロード中またはグラフがなければスキップ
+        if (!graphRef.current || loading) return;
+
+        const nodes = graphRef.current.getNodes();
+
+        // リミッター: 目標ノード数を超えたら自動で停止（負荷・クラッシュ防止）
+        if (nodes.length >= autoExpandTarget.current) {
+          setIsAutoExpanding(false);
+          return;
+        }
+
+        // 展開可能でローディング中でない末端ノードを探す
+        const expandable = nodes.filter((n) => !n.expanded && !n.isLoading);
+        if (expandable.length > 0) {
+          // 最も深い（最新の）世代のノードを優先的に探索する
+          const maxDepth = Math.max(...expandable.map(n => n.depth));
+          const deepestNodes = expandable.filter(n => n.depth === maxDepth);
+
+          // 最新世代の中からランダムに1つ選択して展開
+          const target = deepestNodes[Math.floor(Math.random() * deepestNodes.length)];
+          handleNodeClick(target).catch(console.error);
+        } else {
+          // 展開できるノードがなければ停止
+          setIsAutoExpanding(false);
+        }
+      }, 1500); // 1.5秒に1回 (API負荷と描画速度のバランスを考慮して高速化)
+    }
+
+    return () => clearInterval(intervalId);
+  }, [isAutoExpanding, loading, handleNodeClick]);
+
+  // オート展開のトグル
+  const handleToggleAutoExpand = useCallback(() => {
+    setIsAutoExpanding((prev) => {
+      const next = !prev;
+      if (next) {
+        // スタート時に目標ノード数を「現在＋100」にセットし、途中からでも100個分再開できるようにする
+        const currentNodes = graphRef.current?.getNodes().length || 0;
+        autoExpandTarget.current = currentNodes + 100;
+      }
+      return next;
+    });
+  }, []);
+
+  // 現在ノードにカメラを戻す (Google Mapの現在地ボタン的な詳細)
+  const handleLocateCurrentNode = useCallback(() => {
+    if (!currentNodeId || !graphRef.current) return;
+    const node = graphRef.current.getNodes().find((n) => n.id === currentNodeId);
+    if (node && node.x !== undefined && node.y !== undefined) {
+      graphRef.current.centerAt(node.x, node.y);
+    }
+  }, [currentNodeId]);
+
   // リセット
   const handleReset = useCallback(() => {
     graphRef.current?.resetGraph();
     setNodeCount(0);
+    setCurrentNodeId(null);
     clearError();
   }, [clearError]);
 
@@ -182,6 +251,8 @@ function App() {
           onNodeClick={handleNodeClick}
           onPinToggle={handlePinToggle}
           maxCount={maxCount}
+          currentNodeId={currentNodeId}
+          onLocateCurrentNode={handleLocateCurrentNode}
         />
 
         {error && (
@@ -206,6 +277,8 @@ function App() {
         onMaxCountChange={setMaxCount}
         nodeCount={nodeCount}
         onReset={handleReset}
+        isAutoExpanding={isAutoExpanding}
+        onToggleAutoExpand={handleToggleAutoExpand}
       />
     </div>
   );

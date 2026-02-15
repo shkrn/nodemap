@@ -5,6 +5,8 @@ interface ControlBarProps {
     onMaxCountChange: (value: number) => void;
     nodeCount: number;
     onReset: () => void;
+    isAutoExpanding: boolean;
+    onToggleAutoExpand: () => void;
 }
 
 export function ControlBar({
@@ -12,6 +14,8 @@ export function ControlBar({
     onMaxCountChange,
     nodeCount,
     onReset,
+    isAutoExpanding,
+    onToggleAutoExpand,
 }: ControlBarProps) {
     return (
         <div className="control-bar">
@@ -31,9 +35,17 @@ export function ControlBar({
 
             <div className="control-info">
                 <span className="node-count">
-                    ノード: <strong>{nodeCount}</strong>
+                    ノード数: <strong>{nodeCount}</strong>
                 </span>
             </div>
+
+            <button
+                className={`auto-expand-button ${isAutoExpanding ? 'active' : ''}`}
+                onClick={onToggleAutoExpand}
+                title="自動で未探索ノードを開き続けます（開始時点から+100ノードで一時停止）"
+            >
+                {isAutoExpanding ? '⏸️ オート停止' : '▶️ オート展開'}
+            </button>
 
             <button className="reset-button" onClick={onReset}>
                 🔄 リセット

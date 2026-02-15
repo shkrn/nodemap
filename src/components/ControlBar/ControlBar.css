@@ -66,6 +66,33 @@
     color: #c0c0e0;
 }
 
+.auto-expand-button {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(120, 140, 255, 0.2);
+    border-radius: 8px;
+    color: #c0c0e0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease-out;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.auto-expand-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(120, 140, 255, 0.4);
+}
+
+.auto-expand-button.active {
+    background: rgba(120, 140, 255, 0.15);
+    border-color: hsl(260, 70%, 55%);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(120, 140, 255, 0.3);
+}
+
 .reset-button {
     padding: 8px 16px;
     background: rgba(255, 255, 255, 0.06);
