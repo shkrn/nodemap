@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, forwardRef, useImperativeHandle } from 'react';
+import { select as d3Select } from 'd3';
 import { useForceGraph } from '../../hooks/useForceGraph';
 import { fetchSummary } from '../../utils/wikipedia';
 import type { GraphNode, WikipediaSummaryResponse } from '../../types';
@@ -8,6 +9,8 @@ interface ForceGraphProps {
     onNodeClick: (node: GraphNode) => void;
     onPinToggle: (nodeId: string) => boolean;
     maxCount: number;
+    currentNodeId: string | null;
+    onLocateCurrentNode: () => void;
 }
 
 // 外部からグラフ操作するためのref型
@@ -76,6 +79,20 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
             updateNode,
             centerAt,
         }));
+
+        // currentNodeId が変わったら .node-active クラスを更新
+        useEffect(() => {
+            if (!svgRef.current) return;
+            const svg = d3Select(svgRef.current);
+            // 全ノードから .node-active を外す
+            svg.selectAll('.graph-node').classed('node-active', false);
+            // 該当ノードに .node-active を付与
+            if (props.currentNodeId) {
+                svg.selectAll<SVGGElement, GraphNode>('.graph-node')
+                    .filter((d) => d.id === props.currentNodeId)
+                    .classed('node-active', true);
+            }
+        }, [props.currentNodeId, svgRef]);
 
         // ツールチップのホバー処理
         useEffect(() => {
@@ -174,6 +191,22 @@ export const ForceGraphWithRef = forwardRef<ForceGraphHandle, ForceGraphProps>(
                             <p className="tooltip-extract">概要を取得できませんでした</p>
                         )}
                     </div>
+                )}
+                {/* 現在地に戻るFABボタン */}
+                {props.currentNodeId && (
+                    <button
+                        className="locate-current-fab"
+                        onClick={props.onLocateCurrentNode}
+                        title={`${props.currentNodeId} に戻る`}
+                    >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 2v4"></path>
+                            <path d="M12 18v4"></path>
+                            <path d="M2 12h4"></path>
+                            <path d="M18 12h4"></path>
+                        </svg>
+                    </button>
                 )}
             </div>
         );

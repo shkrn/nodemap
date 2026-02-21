@@ -156,6 +156,27 @@ function App() {
     return () => clearInterval(intervalId);
   }, [isAutoExpanding, loading, handleNodeClick]);
 
+  // 現在ノード/ローディングノードをビューポート内に保つための追尾
+  // （オート展開中 or API通信中のみ有効。手動操作中は邪魔しない）
+  useEffect(() => {
+    if (!isAutoExpanding && !loading) return;
+
+    const trackInterval = setInterval(() => {
+      if (!graphRef.current) return;
+
+      // ローディング中のノードまたは現在のノードを追跡対象にする
+      const nodes = graphRef.current.getNodes();
+      const trackTarget = nodes.find((n) => n.isLoading) ||
+        nodes.find((n) => n.id === currentNodeId);
+
+      if (trackTarget && trackTarget.x !== undefined && trackTarget.y !== undefined) {
+        graphRef.current.centerAt(trackTarget.x, trackTarget.y);
+      }
+    }, 800); // シミュレーション移動に追随するため0.8秒ごとに位置を補正
+
+    return () => clearInterval(trackInterval);
+  }, [currentNodeId, isAutoExpanding, loading]);
+
   // オート展開のトグル
   const handleToggleAutoExpand = useCallback(() => {
     setIsAutoExpanding((prev) => {
