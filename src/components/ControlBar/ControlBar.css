@@ -48,7 +48,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: linear-gradient(135deg, hsl(220, 80%, 55%), hsl(260, 70%, 55%));
+    background: var(--node-root);
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(100, 120, 255, 0.4);
 }

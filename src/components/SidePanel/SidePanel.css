@@ -27,7 +27,7 @@
 }
 
 .toggle-count {
-    background: linear-gradient(135deg, hsl(220, 80%, 55%), hsl(260, 70%, 55%));
+    background: var(--node-root);
     padding: 1px 7px;
     border-radius: 10px;
     font-size: 12px;

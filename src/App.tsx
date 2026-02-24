@@ -24,7 +24,7 @@ function App() {
   );
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>(
     'nodemap-theme',
-    'dark'
+    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   );
   const [nodeCount, setNodeCount] = useState(0);
   const [sidePanelOpen, setSidePanelOpen] = useState(false);
@@ -32,10 +32,21 @@ function App() {
   const [currentNodeId, setCurrentNodeId] = useState<string | null>(null);
   const autoExpandTarget = useRef<number>(100);
 
-  // テーマをDOMに反映
+  // テーマをDOMに反映し、システムテーマの変更を監視
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      // ローカルストレージに値が保存されていない場合のみシステムテーマに追従
+      if (!localStorage.getItem('nodemap-theme')) {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, [theme, setTheme]);
 
   const updateNodeCount = useCallback(() => {
     if (graphRef.current) {

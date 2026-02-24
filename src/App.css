@@ -26,10 +26,7 @@
   margin: 0 0 12px;
   font-size: 24px;
   font-weight: 700;
-  background: linear-gradient(135deg, hsl(220, 80%, 65%), hsl(260, 70%, 65%));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-color);
 }
 
 .welcome-message p {
