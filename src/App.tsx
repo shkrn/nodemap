@@ -15,15 +15,15 @@ function App() {
     useWikipedia();
 
   const [pinnedKeywords, setPinnedKeywords] = useLocalStorage<string[]>(
-    'ideamap-pins',
+    'nodemap-pins',
     []
   );
   const [maxCount, setMaxCount] = useLocalStorage<number>(
-    'ideamap-maxcount',
+    'nodemap-maxcount',
     6
   );
   const [theme, setTheme] = useLocalStorage<'dark' | 'light'>(
-    'ideamap-theme',
+    'nodemap-theme',
     'dark'
   );
   const [nodeCount, setNodeCount] = useState(0);

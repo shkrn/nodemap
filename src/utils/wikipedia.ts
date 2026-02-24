@@ -6,7 +6,7 @@ const BASE_URL = 'https://ja.wikipedia.org/w/api.php';
 const REST_BASE_URL = 'https://ja.wikipedia.org/api/rest_v1';
 
 const HEADERS = {
-    'Api-User-Agent': 'IdeaMap/1.0 (https://github.com/ideamap)',
+    'Api-User-Agent': 'nodemap/1.0 (https://github.com/nodemap)',
 };
 
 /**

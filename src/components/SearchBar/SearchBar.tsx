@@ -64,7 +64,7 @@ export function SearchBar({
         <header className="search-bar">
             <h1 className="app-title">
                 <span className="title-icon">🗺️</span>
-                IdeaMap
+                nodemap
             </h1>
             <div className="search-wrapper" ref={wrapperRef}>
                 <form onSubmit={handleSubmit} className="search-form">
